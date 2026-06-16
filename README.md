@@ -188,7 +188,7 @@ make experiments
   title={MediScript AI: Hybrid ML+LLM Pipeline for Prescription Safety},
   author={Your Name},
   year={2025},
-  url={https://github.com/yourusername/mediscript-ai}
+  url={https://github.com/RoshiniEvangelin/mediscript-ai}
 }
 ```
 
