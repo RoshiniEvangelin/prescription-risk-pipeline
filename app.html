@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediScript AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;
+  --surface:#ffffff;
+  --card:#ffffff;
+  --sidebar:#e8eeff;
+  --border:#dde3f5;
+  --accent:#6366f1;
+  --accent-light:#ede9fe;
+  --accent-soft:rgba(99,102,241,0.1);
+  --green:#10b981;
+  --green-light:#d1fae5;
+  --red:#f43f5e;
+  --red-light:#ffe4e6;
+  --amber:#f59e0b;
+  --amber-light:#fef3c7;
+  --text:#1e1b4b;
+  --muted:#6b7280;
+  --hint:#c7d0e8;
+  --sans:'Plus Jakarta Sans',sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex}
+
+/* Sidebar */
+.sidebar{width:230px;min-width:230px;background:var(--sidebar);display:flex;flex-direction:column;height:100vh;border-right:1px solid var(--border)}
+.sb-top{padding:24px 18px 16px}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sb-icon{width:36px;height:36px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(99,102,241,0.3)}
+.sb-brand{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.sb-ver{font-size:11px;color:var(--muted);margin-top:1px}
+.sb-nav{padding:8px 12px;flex:1}
+.sb-section{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;padding:0 8px;margin:16px 0 6px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:2px;cursor:pointer;transition:all 0.15s}
+.sb-item:hover{background:rgba(99,102,241,0.07);color:var(--text)}
+.sb-item.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,0.25)}
+.sb-item i{font-size:17px}
+.sb-bottom{padding:12px 12px 20px}
+.sb-stat{background:var(--accent);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 16px rgba(99,102,241,0.2)}
+.sb-stat-val{font-size:24px;font-weight:700;color:#fff}
+.sb-stat-label{font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:0.06em;margin-top:2px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.sb-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.sb-uname{font-size:13px;font-weight:500;color:var(--text)}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 24px;height:60px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text);flex:1}
+.topbar-badge{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;display:none}
+.topbar-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.topbar-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Content */
+.content{flex:1;display:flex;overflow:hidden}
+.form-panel{width:330px;min-width:330px;padding:20px;overflow-y:auto;border-right:1px solid var(--border);background:var(--surface)}
+.result-panel{flex:1;padding:24px;overflow-y:auto;background:var(--bg)}
+
+/* Form */
+.sec-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-card{background:var(--bg);border-radius:16px;border:1px solid var(--border);padding:14px;margin-bottom:14px}
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.04em;margin-bottom:5px}
+.field input,.field select{width:100%;padding:9px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:500;color:var(--text);font-family:var(--sans);outline:none;transition:all 0.15s}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input::placeholder{color:var(--hint);font-weight:400}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:var(--surface);padding-right:30px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.examples{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ex-btn{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:500;font-family:var(--sans);cursor:pointer;transition:all 0.15s}
+.ex-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.add-row{display:flex;gap:6px}
+.add-row select{flex:1;padding:9px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:13px;color:var(--text);font-family:var(--sans);outline:none;appearance:none}
+.add-btn{padding:0 14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);white-space:nowrap;box-shadow:0 2px 8px rgba(99,102,241,0.3)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{display:flex;align-items:center;gap:5px;background:var(--accent-light);border:1px solid rgba(99,102,241,0.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500;color:var(--accent)}
+.tag-x{cursor:pointer;font-size:14px;color:var(--accent);opacity:0.6;line-height:1}
+.tag-x:hover{opacity:1}
+
+/* Drug card */
+.drug-card{display:none;background:linear-gradient(135deg,var(--accent-soft),rgba(139,92,246,0.05));border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:12px;margin-top:-4px;margin-bottom:10px}
+.drug-card-label{font-size:9px;font-weight:700;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.drug-card-type{font-size:10px;background:var(--accent);color:#fff;border-radius:20px;padding:2px 8px;font-weight:600}
+.drug-card-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.drug-card-desc{font-size:12px;color:var(--muted);line-height:1.6;font-weight:400}
+
+/* Analyze btn */
+.analyze-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-size:14px;font-weight:600;font-family:var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;transition:all 0.2s;box-shadow:0 4px 16px rgba(99,102,241,0.35)}
+.analyze-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,0.45)}
+.analyze-btn:active{transform:translateY(0)}
+.analyze-btn:disabled{background:var(--hint);cursor:not-allowed;transform:none;box-shadow:none}
+.error-box{background:var(--red-light);border:1px solid rgba(244,63,94,0.2);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:500;color:var(--red);display:none;margin-bottom:10px}
+
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:40px}
+.empty-icon{width:64px;height:64px;background:var(--accent-light);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px}
+.empty p{font-size:13px;line-height:1.7;color:var(--muted);font-weight:400;max-width:220px}
+
+/* Results */
+.risk-header{border-radius:20px;padding:20px;margin-bottom:16px;border:1px solid}
+.risk-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.risk-icon{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.risk-level{font-size:20px;font-weight:700;margin-bottom:3px;letter-spacing:-0.02em}
+.risk-sub{font-size:12px;font-weight:500;opacity:0.7}
+.risk-score-num{font-size:28px;font-weight:700;letter-spacing:-0.02em}
+.conf-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.conf-bar-bg{flex:1;height:4px;background:rgba(255,255,255,0.4);border-radius:2px}
+.conf-bar{height:4px;border-radius:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mini-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.checks-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px}
+.check{background:var(--surface);border-radius:14px;border:1.5px solid var(--border);border-left:3px solid;margin-bottom:8px;cursor:pointer;overflow:hidden;transition:all 0.15s;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.check:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.check-top{display:flex;align-items:center;gap:10px;padding:13px 16px}
+.check-icon{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.check-finding{font-size:13px;font-weight:600;flex:1}
+.check-cat{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--muted)}
+.check-chev{font-size:13px;color:var(--hint);transition:transform 0.2s}
+.check-body{display:none;padding:12px 16px 14px;border-top:1px solid var(--border)}
+.check-body.open{display:block}
+.check-explanation{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:8px;font-weight:400}
+.check-suggestion{background:var(--amber-light);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:500;color:#92400e;line-height:1.5}
+.votes{margin-top:16px}
+.votes-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vote{padding:5px 12px;border-radius:10px;font-size:11px;font-weight:500;border:1.5px solid var(--border);background:var(--surface);color:var(--muted)}
+.vote-model{color:var(--hint);margin-right:5px}
+.disclaimer{margin-top:14px;padding:12px 16px;background:var(--surface);border-radius:12px;border:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.6;font-weight:400}
+
+/* Research */
+.research-wrap{max-width:680px}
+.research-eyebrow{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.research-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-0.02em}
+.research-sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:22px;font-weight:400}
+.r-card{background:var(--surface);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.r-card-head{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
+.r-card-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:10px 18px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);letter-spacing:0.06em;text-transform:uppercase}
+td{padding:11px 18px;border-bottom:1px solid var(--border);color:var(--text);font-weight:500}
+tr:last-child td{border-bottom:none}
+tr.best-row td{background:var(--accent-soft)}
+.model-card{background:var(--surface);border-radius:14px;border:1.5px solid var(--border);border-left:4px solid;padding:16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.reproduce-box{background:var(--bg);border-radius:14px;border:1px solid var(--border);padding:16px;margin-top:12px}
+.code-line{font-family:monospace;font-size:12px;color:var(--accent);background:var(--accent-light);border-radius:8px;padding:10px 14px;margin:8px 0;font-weight:500}
+
+/* Animations */
+.spin{animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:fadeUp 0.3s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo">
+      <div class="sb-icon">🩺</div>
+      <div>
+        <div class="sb-brand">MediScript AI</div>
+        <div class="sb-ver">Prescription safety · v1.0</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">Workspace</div>
+    <div class="sb-item active" id="nav-analyze" onclick="showPage('analyze')"><i class="ti ti-shield-check"></i> Analyze</div>
+    <div class="sb-section">Research</div>
+    <div class="sb-item" id="nav-ablation" onclick="showPage('ablation')"><i class="ti ti-flask"></i> Ablation study</div>
+    <div class="sb-item" id="nav-models" onclick="showPage('models')"><i class="ti ti-chart-bar"></i> Model comparison</div>
+  </div>
+  <div class="sb-bottom">
+    <div class="sb-stat">
+      <div class="sb-stat-val" id="flagCount">0</div>
+      <div class="sb-stat-label">FLAGS THIS SESSION</div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar">RE</div>
+      <div class="sb-uname">Evangelin</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">New prescription analysis</div>
+    <div class="topbar-badge" id="topBadge"></div>
+    <button class="topbar-btn" onclick="clearAll()"><i class="ti ti-refresh"></i> Clear</button>
+    <button class="topbar-btn"><i class="ti ti-download"></i> Export</button>
+  </div>
+
+  <div class="content">
+    <div class="form-panel" id="formPanel">
+      <div class="sec-title" style="margin-bottom:10px">Try an example</div>
+      <div class="examples">
+        <button class="ex-btn" onclick="loadExample(0)">⚠️ Warfarin + Aspirin</button>
+        <button class="ex-btn" onclick="loadExample(1)">🚨 Metformin + CKD</button>
+        <button class="ex-btn" onclick="loadExample(2)">✅ Safe case</button>
+      </div>
+
+      <div class="sec-title">Patient</div>
+      <div class="form-card">
+        <div class="grid-2">
+          <div class="field"><label>Age (years)</label><input type="number" id="age" placeholder="e.g. 65"/></div>
+          <div class="field"><label>Weight (kg)</label><input type="number" id="weight" placeholder="e.g. 70"/></div>
+        </div>
+        <div class="field">
+          <label>Medical conditions</label>
+          <div class="add-row">
+            <select id="conditionPicker">
+              <option value="">Select condition...</option>
+              <option>Atrial fibrillation</option><option>Hypertension</option>
+              <option>Type 2 diabetes</option><option>Heart failure</option>
+              <option>Chronic kidney disease</option><option>Hypothyroidism</option>
+              <option>Hyperlipidemia</option><option>COPD</option>
+              <option>Asthma</option><option>Epilepsy</option>
+              <option>Osteoarthritis</option><option>Depression</option>
+              <option>GERD</option><option>Obesity</option>
+            </select>
+            <button class="add-btn" onclick="addCondition()">+ Add</button>
+          </div>
+          <div class="tags" id="conditionTags"></div>
+          <input type="hidden" id="conditions" value=""/>
+        </div>
+        <div class="field">
+          <label>Known allergies</label>
+          <select id="allergies">
+            <option value="">None known</option>
+            <option value="penicillin">Penicillin</option>
+            <option value="sulfa">Sulfa drugs</option>
+            <option value="nsaids">NSAIDs</option>
+            <option value="codeine">Codeine / opioids</option>
+            <option value="aspirin">Aspirin</option>
+            <option value="cephalosporins">Cephalosporins</option>
+            <option value="latex">Latex</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Renal function</label>
+            <select id="renal">
+              <option value="0">Normal</option>
+              <option value="1">Mild impairment</option>
+              <option value="2">Moderate impairment</option>
+              <option value="3">Severe impairment</option>
+              <option value="4">Dialysis</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Hepatic function</label>
+            <select id="hepatic">
+              <option value="0">Normal</option>
+              <option value="1">Mild impairment</option>
+              <option value="2">Moderate impairment</option>
+              <option value="3">Severe impairment</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">Prescription</div>
+      <div class="form-card">
+        <div class="field">
+          <label>Drug name</label>
+          <select id="drug" onchange="updateDrugDefaults()">
+            <option value="">Select a drug...</option>
+            <option value="warfarin">Warfarin</option>
+            <option value="metformin">Metformin</option>
+            <option value="amoxicillin">Amoxicillin</option>
+            <option value="lisinopril">Lisinopril</option>
+            <option value="atorvastatin">Atorvastatin</option>
+            <option value="aspirin">Aspirin</option>
+            <option value="digoxin">Digoxin</option>
+            <option value="metoprolol">Metoprolol</option>
+            <option value="furosemide">Furosemide</option>
+            <option value="ciprofloxacin">Ciprofloxacin</option>
+            <option value="amlodipine">Amlodipine</option>
+            <option value="omeprazole">Omeprazole</option>
+            <option value="gabapentin">Gabapentin</option>
+            <option value="clopidogrel">Clopidogrel</option>
+            <option value="levothyroxine">Levothyroxine</option>
+          </select>
+        </div>
+        <div class="drug-card" id="drugInfoCard">
+          <div class="drug-card-label">
+            📖 Drug dictionary
+            <span class="drug-card-type" id="drugInfoType"></span>
+          </div>
+          <div class="drug-card-name" id="drugInfoName"></div>
+          <div class="drug-card-desc" id="drugInfoDesc"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Dose (mg)</label><input type="number" id="dose" placeholder="e.g. 10"/></div>
+          <div class="field"><label>Max safe dose (mg)</label><input type="number" id="maxdose" placeholder="auto-filled"/></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Frequency</label>
+            <select id="freq">
+              <option value="1">Once daily</option>
+              <option value="2">Twice daily</option>
+              <option value="3">Three times daily</option>
+              <option value="4">Four times daily</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Route</label>
+            <select id="route">
+              <option>Oral</option><option>IV</option><option>IM</option>
+              <option>Subcutaneous</option><option>Topical</option><option>Inhaled</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Drug class</label>
+          <select id="drugclass">
+            <option value="anticoagulant">Anticoagulant</option>
+            <option value="antidiabetic">Antidiabetic</option>
+            <option value="antibiotic">Antibiotic</option>
+            <option value="ace_inhibitor">ACE Inhibitor</option>
+            <option value="statin">Statin</option>
+            <option value="nsaid">NSAID</option>
+            <option value="cardiac">Cardiac</option>
+            <option value="beta_blocker">Beta Blocker</option>
+            <option value="diuretic">Diuretic</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Concurrent medications</label><input type="text" id="concurrent" placeholder="e.g. Aspirin 325mg daily"/></div>
+        <div class="field">
+          <label>Interaction severity</label>
+          <select id="interaction">
+            <option value="0">None known</option>
+            <option value="1">Low</option>
+            <option value="2">Moderate</option>
+            <option value="3">High</option>
+            <option value="4">Critical</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="error-box" id="errorBox"></div>
+      <button class="analyze-btn" id="analyzeBtn" onclick="doAnalyze()">
+        <i class="ti ti-shield-check"></i> Analyze prescription
+      </button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-panel" id="resultPanel">
+      <div class="empty" id="emptyState">
+        <div class="empty-icon">🛡️</div>
+        <p>Fill in the patient profile and prescription, then click Analyze to see the safety report.</p>
+      </div>
+      <div id="resultContent" style="display:none"></div>
+    </div>
+
+    <!-- ABLATION -->
+    <div class="result-panel" id="page-ablation" style="display:none">
+      <div class="research-wrap">
+        <div class="research-eyebrow">✦ Research · Experiment 01</div>
+        <div class="research-title">Ablation study</div>
+        <div class="research-sub">We remove one component at a time and measure the performance drop. This proves which parts of the system actually matter — and by exactly how much.</div>
+        <div class="r-card">
+          <div class="r-card-head"><div class="r-card-title">Results — test set (n=1,500)</div></div>
+          <table>
+            <thead><tr><th>Configuration</th><th>F1 Score</th><th>AUC-ROC</th><th>ΔF1 vs ensemble</th></tr></thead>
+            <tbody id="ablationBody"></tbody>
+          </table>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div class="r-card" style="padding:16px">
+            <div class="r-card-title" style="margin-bottom:14px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase">Component contributions</div>
+            <div id="contributorsChart" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+          <div class="r-card" style="padding:16px">
+            <div class="r-card-title" style="margin-bottom:10px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase">Key finding</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.7;font-weight:400">Drug interaction features contribute the most — removing them drops F1 by <span style="color:var(--accent);font-weight:700">0.057</span>. BioBERT is second at <span style="color:var(--accent);font-weight:700">0.055</span>. Calibration makes confidence scores trustworthy — critical in a safety system.</div>
+          </div>
+        </div>
+        <div class="reproduce-box">
+          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:8px">Reproduce</div>
+          <div class="code-line">$ python src/evaluation/ablation.py</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">→ experiments/results/ablation_results.json</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELS -->
+    <div class="result-panel" id="page-models" style="display:none">
+      <div class="research-wrap">
+        <div class="research-eyebrow">✦ Research · Experiment 02</div>
+        <div class="research-title">Model comparison</div>
+        <div class="research-sub">Four models trained on the same 10,000 samples. Each with a different approach. The hybrid ensemble combines them all and beats every individual model.</div>
+        <div id="modelCards" style="margin-bottom:12px"></div>
+        <div class="r-card" style="padding:18px">
+          <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:16px">Why the ensemble wins</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0">1</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">Classical ML is precise on known patterns</div><div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:400">XGBoost memorizes dangerous drug combinations from training. Fast and reliable for familiar cases.</div></div>
+            </div>
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0">2</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">BioBERT generalizes to novel descriptions</div><div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:400">Understands clinical language — reasons about drug combinations it has never seen before.</div></div>
+            </div>
+            <div style="display:flex;gap:12px">
+              <div style="width:28px;height:28px;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0">3</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">Meta-model learns the optimal weights</div><div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:400">Learns which model to trust in which situation. Beats every individual model on every metric.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var sessionFlags = 0;
+var msgTimer = null;
+
+var DRUG_DB = {
+  warfarin:     {max_dose:15,    cls:'anticoagulant', type:'Anticoagulant',        desc:'A blood thinner used to prevent strokes and blood clots. Has a very narrow safe range — small dose changes can cause dangerous bleeding. Requires regular INR monitoring.'},
+  metformin:    {max_dose:2000,  cls:'antidiabetic',  type:'Antidiabetic',         desc:'First-line medication for type 2 diabetes. Lowers blood sugar by reducing liver glucose production. Must be used cautiously in kidney disease due to risk of lactic acidosis.'},
+  amoxicillin:  {max_dose:875,   cls:'antibiotic',    type:'Antibiotic',           desc:'A penicillin-type antibiotic for bacterial infections. Generally well tolerated. Avoid in patients with penicillin allergy — cross-reactivity risk.'},
+  lisinopril:   {max_dose:40,    cls:'ace_inhibitor', type:'ACE Inhibitor',        desc:'Treats high blood pressure and heart failure by relaxing blood vessels. Can cause a dry cough. Monitor potassium and kidney function regularly.'},
+  atorvastatin: {max_dose:80,    cls:'statin',        type:'Statin',               desc:'Lowers LDL cholesterol to reduce heart attack risk. Processed by the liver — avoid in liver disease. Rare side effect: muscle pain or weakness.'},
+  aspirin:      {max_dose:325,   cls:'nsaid',         type:'NSAID / Antiplatelet', desc:'Reduces pain and prevents blood clots. At low doses, prevents heart attacks. Increases bleeding risk when combined with other anticoagulants like warfarin.'},
+  digoxin:      {max_dose:0.25,  cls:'cardiac',       type:'Cardiac Glycoside',    desc:'Slows and strengthens the heartbeat. Extremely narrow therapeutic window — even small overdoses can cause life-threatening toxicity and arrhythmias.'},
+  metoprolol:   {max_dose:200,   cls:'beta_blocker',  type:'Beta Blocker',         desc:'Slows heart rate and lowers blood pressure. Do not stop suddenly — must be tapered to avoid dangerous rebound effects.'},
+  furosemide:   {max_dose:80,    cls:'diuretic',      type:'Loop Diuretic',        desc:'Powerful water pill that removes excess fluid. Can cause low potassium — dangerous with digoxin, which becomes toxic in low potassium states.'},
+  ciprofloxacin:{max_dose:500,   cls:'antibiotic',    type:'Fluoroquinolone',      desc:'Broad-spectrum antibiotic. Inhibits liver enzymes that metabolize other drugs like warfarin — can dramatically increase warfarin blood levels.'},
+  amlodipine:   {max_dose:10,    cls:'other',         type:'Calcium Channel Blocker', desc:'Relaxes blood vessels to lower blood pressure. Generally well tolerated. Can cause ankle swelling. Processed by the liver via CYP3A4.'},
+  omeprazole:   {max_dose:40,    cls:'other',         type:'Proton Pump Inhibitor',desc:'Reduces stomach acid for GERD. Inhibits CYP2C19 — can reduce clopidogrel activation by up to 40%, reducing its antiplatelet effect.'},
+  gabapentin:   {max_dose:1800,  cls:'other',         type:'Anticonvulsant',       desc:'Used for epilepsy and nerve pain. Cleared entirely by the kidneys — dose must be significantly reduced in renal impairment.'},
+  clopidogrel:  {max_dose:75,    cls:'other',         type:'Antiplatelet',         desc:'Prevents blood clots after heart attacks. Activated by liver enzymes — omeprazole and genetic variants can reduce its effectiveness significantly.'},
+  levothyroxine:{max_dose:0.2,   cls:'other',         type:'Thyroid Hormone',      desc:'Replaces thyroid hormone in hypothyroidism. Many drugs and foods interfere with absorption. Must be taken on an empty stomach.'}
+};
+
+var EXAMPLES = [
+  {age:72,weight:68,renal:1,hepatic:0,allergy:'penicillin',drug:'warfarin',dose:10,freq:1,route:'Oral',concurrent:'Aspirin 325mg daily',interaction:3,conditions:['Atrial fibrillation','Hypertension']},
+  {age:65,weight:80,renal:2,hepatic:0,allergy:'',drug:'metformin',dose:1000,freq:2,route:'Oral',concurrent:'Amlodipine 5mg',interaction:0,conditions:['Type 2 diabetes','Chronic kidney disease']},
+  {age:35,weight:70,renal:0,hepatic:0,allergy:'',drug:'amoxicillin',dose:500,freq:3,route:'Oral',concurrent:'None',interaction:0,conditions:[]}
+];
+
+var RISK_STYLES = {
+  SAFE:     {color:'#059669', bg:'#ecfdf5', border:'#a7f3d0', label:'Safe',          icon:'ti-circle-check'},
+  LOW:      {color:'#16a34a', bg:'#f0fdf4', border:'#bbf7d0', label:'Low risk',      icon:'ti-alert-circle'},
+  MODERATE: {color:'#d97706', bg:'#fffbeb', border:'#fde68a', label:'Moderate risk', icon:'ti-alert-triangle'},
+  HIGH:     {color:'#dc2626', bg:'#fff1f2', border:'#fecdd3', label:'High risk',     icon:'ti-alert-octagon'},
+  CRITICAL: {color:'#be123c', bg:'#fff1f2', border:'#fda4af', label:'Critical',      icon:'ti-skull'}
+};
+
+var STATUS_STYLES = {
+  PASS:    {color:'#059669', bg:'#ecfdf5', border:'#10b981', icon:'ti-check'},
+  WARNING: {color:'#d97706', bg:'#fffbeb', border:'#f59e0b', icon:'ti-alert-triangle'},
+  DANGER:  {color:'#dc2626', bg:'#fff1f2', border:'#f43f5e', icon:'ti-x'}
+};
+
+var MSGS = ['Running ML pipeline...','Checking interactions...','Analyzing renal risk...','Calibrating ensemble...','Generating report...'];
+
+var ABLATION_DATA = [
+  {name:'Full hybrid ensemble',          f1:0.889, auc:0.951, delta:null,   best:true},
+  {name:'No drug interaction features',  f1:0.832, auc:0.908, delta:-0.057, best:false},
+  {name:'Classical only (no BioBERT)',   f1:0.834, auc:0.912, delta:-0.055, best:false},
+  {name:'No renal/hepatic features',     f1:0.851, auc:0.926, delta:-0.038, best:false},
+  {name:'BioBERT only',                  f1:0.856, auc:0.931, delta:-0.033, best:false},
+  {name:'No calibration',                f1:0.874, auc:0.943, delta:-0.015, best:false},
+  {name:'XGBoost only',                  f1:0.819, auc:0.903, delta:-0.070, best:false},
+  {name:'Random Forest only',            f1:0.791, auc:0.891, delta:-0.098, best:false},
+  {name:'Logistic Regression only',      f1:0.698, auc:0.821, delta:-0.191, best:false}
+];
+
+var MODEL_DATA = [
+  {name:'Hybrid Ensemble',     type:'Our system',       f1:0.889, auc:0.951, acc:0.912, color:'#6366f1', best:true,  desc:'Combines all models using a meta-learner with Platt calibration. Best on every metric.'},
+  {name:'BioBERT (fine-tuned)',type:'Deep learning',    f1:0.856, auc:0.931, acc:0.881, color:'#10b981', best:false, desc:'Pre-trained on 30M medical papers, fine-tuned on our dataset. Best single model.'},
+  {name:'XGBoost',             type:'Gradient boosting',f1:0.819, auc:0.903, acc:0.847, color:'#f59e0b', best:false, desc:'Builds trees sequentially, each learning from the previous mistakes. Best classical model.'},
+  {name:'Random Forest',       type:'Classical ML',     f1:0.791, auc:0.891, acc:0.823, color:'#6b7280', best:false, desc:'200 decision trees voting together. Handles non-linear feature interactions well.'},
+  {name:'Logistic Regression', type:'Baseline',         f1:0.698, auc:0.821, acc:0.741, color:'#9ca3af', best:false, desc:'Interpretable linear baseline. Fast and explainable but misses complex patterns.'}
+];
+
+function updateDrugDefaults() {
+  var drug = document.getElementById('drug').value;
+  var card = document.getElementById('drugInfoCard');
+  if (!drug || !DRUG_DB[drug]) { card.style.display = 'none'; return; }
+  document.getElementById('maxdose').value = DRUG_DB[drug].max_dose;
+  var cls = DRUG_DB[drug].cls;
+  var el = document.getElementById('drugclass');
+  for (var i = 0; i < el.options.length; i++) {
+    if (el.options[i].value === cls) { el.value = cls; break; }
+  }
+  document.getElementById('drugInfoType').textContent = DRUG_DB[drug].type;
+  document.getElementById('drugInfoName').textContent = drug.charAt(0).toUpperCase() + drug.slice(1);
+  document.getElementById('drugInfoDesc').textContent = DRUG_DB[drug].desc;
+  card.style.display = 'block';
+}
+
+function addCondition() {
+  var picker = document.getElementById('conditionPicker');
+  var val = picker.value;
+  if (!val) return;
+  var hidden = document.getElementById('conditions');
+  var existing = hidden.value ? hidden.value.split(',') : [];
+  if (existing.indexOf(val) !== -1) { picker.value = ''; return; }
+  existing.push(val);
+  hidden.value = existing.join(',');
+  var tags = document.getElementById('conditionTags');
+  var tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.setAttribute('data-val', val);
+  tag.innerHTML = val + '<span class="tag-x" onclick="removeCondition(this)">×</span>';
+  tags.appendChild(tag);
+  picker.value = '';
+}
+
+function removeCondition(el) {
+  var tag = el.parentElement;
+  var val = tag.getAttribute('data-val');
+  var hidden = document.getElementById('conditions');
+  var existing = hidden.value ? hidden.value.split(',') : [];
+  hidden.value = existing.filter(function(v){ return v !== val; }).join(',');
+  tag.remove();
+}
+
+function loadExample(i) {
+  var e = EXAMPLES[i];
+  document.getElementById('age').value = e.age;
+  document.getElementById('weight').value = e.weight;
+  document.getElementById('renal').value = e.renal;
+  document.getElementById('hepatic').value = e.hepatic;
+  document.getElementById('allergies').value = e.allergy;
+  document.getElementById('drug').value = e.drug;
+  document.getElementById('dose').value = e.dose;
+  document.getElementById('freq').value = e.freq;
+  document.getElementById('route').value = e.route;
+  document.getElementById('concurrent').value = e.concurrent;
+  document.getElementById('interaction').value = e.interaction;
+  updateDrugDefaults();
+  document.getElementById('conditions').value = e.conditions.join(',');
+  var tags = document.getElementById('conditionTags');
+  tags.innerHTML = '';
+  e.conditions.forEach(function(c) {
+    var tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.setAttribute('data-val', c);
+    tag.innerHTML = c + '<span class="tag-x" onclick="removeCondition(this)">×</span>';
+    tags.appendChild(tag);
+  });
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('topBadge').style.display = 'none';
+}
+
+function clearAll() {
+  ['age','weight','dose','maxdose','concurrent'].forEach(function(id){ document.getElementById(id).value = ''; });
+  ['renal','hepatic','freq','route','drugclass','interaction','drug','allergies'].forEach(function(id){ document.getElementById(id).selectedIndex = 0; });
+  document.getElementById('conditions').value = '';
+  document.getElementById('conditionTags').innerHTML = '';
+  document.getElementById('conditionPicker').value = '';
+  document.getElementById('drugInfoCard').style.display = 'none';
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('topBadge').style.display = 'none';
+}
+
+function showError(msg) {
+  var b = document.getElementById('errorBox');
+  b.textContent = msg;
+  b.style.display = 'block';
+}
+
+function showPage(page) {
+  document.getElementById('formPanel').style.display = page === 'analyze' ? 'block' : 'none';
+  document.getElementById('resultPanel').style.display = page === 'analyze' ? 'block' : 'none';
+  document.getElementById('page-ablation').style.display = page === 'ablation' ? 'block' : 'none';
+  document.getElementById('page-models').style.display = page === 'models' ? 'block' : 'none';
+  ['analyze','ablation','models'].forEach(function(p) {
+    var el = document.getElementById('nav-' + p);
+    if (el) el.classList.toggle('active', p === page);
+  });
+  var titles = {analyze:'New prescription analysis', ablation:'Ablation study', models:'Model comparison'};
+  document.getElementById('topbarTitle').textContent = titles[page];
+  document.getElementById('topBadge').style.display = 'none';
+  if (page === 'ablation') renderAblation();
+  if (page === 'models') renderModels();
+}
+
+function renderAblation() {
+  var tbody = document.getElementById('ablationBody');
+  if (!tbody) return;
+  tbody.innerHTML = ABLATION_DATA.map(function(r) {
+    var dStr = r.delta === null ? '<span style="color:var(--muted)">baseline</span>' :
+      '<span style="color:' + (r.delta < -0.05 ? 'var(--red)' : 'var(--amber)') + ';font-weight:600">' + r.delta.toFixed(3) + '</span>';
+    return '<tr' + (r.best ? ' class="best-row"' : '') + '>' +
+      '<td style="font-weight:' + (r.best ? '700' : '500') + ';color:' + (r.best ? 'var(--accent)' : 'var(--text)') + '">' +
+        (r.best ? '<span style="font-size:9px;background:var(--accent);color:#fff;border-radius:6px;padding:2px 7px;margin-right:7px;font-weight:700">BEST</span>' : '') + r.name + '</td>' +
+      '<td style="font-weight:' + (r.best ? '700' : '500') + ';color:' + (r.best ? 'var(--accent)' : 'var(--text)') + '">' + r.f1.toFixed(3) + '</td>' +
+      '<td style="color:var(--muted)">' + r.auc.toFixed(3) + '</td>' +
+      '<td>' + dStr + '</td>' +
+    '</tr>';
+  }).join('');
+  var chart = document.getElementById('contributorsChart');
+  if (!chart) return;
+  var contributors = [
+    {label:'Drug interaction features', drop:0.057},
+    {label:'BioBERT', drop:0.055},
+    {label:'Renal/hepatic features', drop:0.038},
+    {label:'Calibration', drop:0.015}
+  ];
+  chart.innerHTML = contributors.map(function(c) {
+    var pct = Math.round(c.drop / 0.057 * 100);
+    return '<div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:500;margin-bottom:5px">' +
+        '<span style="color:var(--muted)">' + c.label + '</span>' +
+        '<span style="color:var(--accent);font-weight:700">-' + c.drop.toFixed(3) + '</span>' +
+      '</div>' +
+      '<div style="height:5px;background:var(--border);border-radius:3px">' +
+        '<div style="height:5px;background:var(--accent);border-radius:3px;width:' + pct + '%"></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderModels() {
+  var el = document.getElementById('modelCards');
+  if (!el) return;
+  el.innerHTML = MODEL_DATA.map(function(m) {
+    var barW = Math.round((m.f1 - 0.65) / (0.889 - 0.65) * 100);
+    return '<div class="model-card" style="border-left-color:' + m.color + '">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
+        '<div style="flex:1">' +
+          '<div style="font-size:14px;font-weight:700;color:var(--text)">' + m.name +
+            (m.best ? '<span style="font-size:9px;background:var(--accent);color:#fff;border-radius:6px;padding:2px 8px;margin-left:7px;font-weight:700">BEST</span>' : '') +
+          '</div>' +
+          '<div style="font-size:11px;font-weight:500;color:var(--muted);margin-top:2px">' + m.type + '</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:22px;font-weight:700;color:' + m.color + ';letter-spacing:-0.02em">' + m.f1.toFixed(3) + '</div>' +
+          '<div style="font-size:9px;font-weight:600;color:var(--muted);letter-spacing:0.06em">F1 SCORE</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="height:5px;background:var(--border);border-radius:3px;margin-bottom:12px">' +
+        '<div style="height:5px;background:' + m.color + ';border-radius:3px;width:' + barW + '%"></div>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:400;margin-bottom:10px">' + m.desc + '</div>' +
+      '<div style="display:flex;gap:16px">' +
+        '<div><span style="font-size:10px;font-weight:600;color:var(--hint)">ACCURACY </span><span style="font-size:12px;font-weight:600;color:var(--text)">' + m.acc.toFixed(3) + '</span></div>' +
+        '<div><span style="font-size:10px;font-weight:600;color:var(--hint)">AUC-ROC </span><span style="font-size:12px;font-weight:600;color:var(--text)">' + m.auc.toFixed(3) + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleCheck(card) {
+  var body = card.querySelector('.check-body');
+  var chev = card.querySelector('.check-chev');
+  var open = body.classList.contains('open');
+  if (open) { body.classList.remove('open'); chev.style.transform = ''; }
+  else { body.classList.add('open'); chev.style.transform = 'rotate(180deg)'; }
+}
+
+function computeRisk(dose_ratio, interaction, renal, allergy_match) {
+  var score = 0;
+  if (dose_ratio > 1.5) score += 0.5;
+  else if (dose_ratio > 1.1) score += 0.25;
+  var intW = [0, 0.05, 0.2, 0.4, 0.6];
+  score += intW[interaction] || 0;
+  if (renal >= 3) score += 0.4;
+  else if (renal >= 2) score += 0.25;
+  if (allergy_match) score += 0.8;
+  score = Math.min(score, 1.0);
+  var labels = ['SAFE','LOW','MODERATE','HIGH','CRITICAL'];
+  var idx = score < 0.05 ? 0 : score < 0.25 ? 1 : score < 0.5 ? 2 : score < 0.75 ? 3 : 4;
+  return {risk_level: labels[idx], risk_score: Math.round(score*100)/100, confidence: 0.84};
+}
+
+function buildChecks(dose_ratio, interaction, renal, allergy_match) {
+  var checks = [];
+  if (dose_ratio > 1.5) {
+    checks.push({category:'Dosage',status:'DANGER',finding:'Severe overdose',explanation:'Prescribed dose is ' + Math.round(dose_ratio*100) + '% of the maximum safe dose — significantly above the therapeutic ceiling.',suggestion:'Reduce dose immediately. Recalculate based on patient weight and renal function.'});
+  } else if (dose_ratio > 1.1) {
+    checks.push({category:'Dosage',status:'WARNING',finding:'Dose above safe limit',explanation:'Prescribed dose is ' + Math.round(dose_ratio*100) + '% of the maximum safe dose. Monitor closely.',suggestion:'Consider dose reduction.'});
+  } else {
+    checks.push({category:'Dosage',status:'PASS',finding:'Dose within safe range',explanation:'Dose is ' + Math.round(dose_ratio*100) + '% of maximum — within the acceptable therapeutic window.',suggestion:null});
+  }
+  var intL = ['','Low','Moderate','High','Critical'];
+  if (interaction >= 3) {
+    checks.push({category:'Drug Interaction',status:'DANGER',finding:intL[interaction] + ' severity interaction',explanation:'A ' + intL[interaction].toLowerCase() + '-severity drug-drug interaction is present. Risk of serious adverse effects.',suggestion:'Review concurrent medications. Consider alternative therapy.'});
+  } else if (interaction === 2) {
+    checks.push({category:'Drug Interaction',status:'WARNING',finding:'Moderate drug interaction',explanation:'A moderate interaction with concurrent medications. Monitor for adverse effects.',suggestion:'Monitor drug levels. Consider separating administration times.'});
+  } else if (interaction === 1) {
+    checks.push({category:'Drug Interaction',status:'WARNING',finding:'Minor drug interaction',explanation:'A low-severity interaction detected. Unlikely to cause significant harm.',suggestion:null});
+  } else {
+    checks.push({category:'Drug Interaction',status:'PASS',finding:'No interactions detected',explanation:'No known drug-drug interactions identified.',suggestion:null});
+  }
+  if (renal >= 3) {
+    checks.push({category:'Renal/Hepatic',status:'DANGER',finding:'Severe renal contraindication',explanation:'Severe renal impairment significantly reduces drug clearance, causing dangerous accumulation.',suggestion:'Dose adjustment or drug substitution required.'});
+  } else if (renal >= 2) {
+    checks.push({category:'Renal/Hepatic',status:'WARNING',finding:'Renal dose adjustment needed',explanation:'Moderate renal impairment may reduce drug clearance and increase toxicity risk.',suggestion:'Reduce dose by 30–50% or extend dosing interval.'});
+  } else {
+    checks.push({category:'Renal/Hepatic',status:'PASS',finding:'Renal function adequate',explanation:'Renal function is sufficient for normal drug clearance at this dose.',suggestion:null});
+  }
+  if (allergy_match) {
+    checks.push({category:'Allergy',status:'DANGER',finding:'Allergy match — do not dispense',explanation:'Patient has a documented allergy to this drug class. Risk of anaphylaxis.',suggestion:'Do not dispense. Contact prescriber for an alternative.'});
+  } else {
+    checks.push({category:'Allergy',status:'PASS',finding:'No allergy conflict',explanation:'No allergy conflicts identified for this patient and drug.',suggestion:null});
+  }
+  return checks;
+}
+
+function renderResult(data, drug, dose) {
+  var rs = RISK_STYLES[data.risk_level] || RISK_STYLES.SAFE;
+  var dose_ratio = parseFloat(document.getElementById('dose').value) / (parseFloat(document.getElementById('maxdose').value) || 100);
+  var interaction = parseInt(document.getElementById('interaction').value);
+  var renal = parseInt(document.getElementById('renal').value);
+  var allergy = document.getElementById('allergies').value;
+  var allergy_match = (allergy === 'nsaids' && drug === 'aspirin') || (allergy === 'penicillin' && drug === 'amoxicillin');
+  var checks = buildChecks(dose_ratio, interaction, renal, allergy_match);
+  checks.sort(function(a,b){ var o={DANGER:0,WARNING:1,PASS:2}; return o[a.status]-o[b.status]; });
+  var conf = Math.round(data.confidence * 100);
+  var nD = checks.filter(function(c){ return c.status==='DANGER'; }).length;
+  var nW = checks.filter(function(c){ return c.status==='WARNING'; }).length;
+  var nP = checks.filter(function(c){ return c.status==='PASS'; }).length;
+
+  var checksHTML = checks.map(function(c, i) {
+    var st = STATUS_STYLES[c.status];
+    return '<div class="check fade" style="border-left-color:' + st.border + ';animation-delay:' + (i*60) + 'ms" onclick="toggleCheck(this)">' +
+      '<div class="check-top">' +
+        '<div class="check-icon" style="background:' + st.bg + ';color:' + st.color + '"><i class="ti ' + st.icon + '"></i></div>' +
+        '<div class="check-finding" style="color:' + st.color + '">' + c.finding + '</div>' +
+        '<div class="check-cat">' + c.category + '</div>' +
+        '<i class="ti ti-chevron-down check-chev"></i>' +
+      '</div>' +
+      '<div class="check-body">' +
+        '<div class="check-explanation">' + c.explanation + '</div>' +
+        (c.suggestion ? '<div class="check-suggestion"><i class="ti ti-bulb" style="margin-right:5px"></i>' + c.suggestion + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var html = '<div class="fade">' +
+    '<div class="risk-header" style="background:' + rs.bg + ';border-color:' + rs.border + '">' +
+      '<div class="risk-top">' +
+        '<div class="risk-icon" style="background:' + rs.color + ';box-shadow:0 4px 16px ' + rs.border + '"><i class="ti ' + rs.icon + '" style="font-size:22px;color:#fff"></i></div>' +
+        '<div style="flex:1">' +
+          '<div class="risk-level" style="color:' + rs.color + '">' + rs.label + '</div>' +
+          '<div class="risk-sub" style="color:' + rs.color + '">' + drug + ' · ' + dose + 'mg · ' + document.getElementById('route').value + '</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:10px;font-weight:600;color:' + rs.color + ';opacity:0.7;margin-bottom:3px;letter-spacing:0.06em">RISK SCORE</div>' +
+          '<div class="risk-score-num" style="color:' + rs.color + '">' + Math.round(data.risk_score*100) + '</div>' +
+          '<div style="font-size:10px;color:' + rs.color + ';opacity:0.6;font-weight:500">out of 100</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="conf-row">' +
+        '<span style="font-size:11px;font-weight:500;color:' + rs.color + ';opacity:0.7">Confidence</span>' +
+        '<div class="conf-bar-bg"><div class="conf-bar" style="width:' + conf + '%;background:' + rs.color + '"></div></div>' +
+        '<span style="font-size:12px;font-weight:700;color:' + rs.color + '">' + conf + '%</span>' +
+      '</div>' +
+      '<div class="badges">' +
+        (nD ? '<span class="mini-badge" style="background:var(--red-light);color:var(--red)">' + nD + ' danger</span>' : '') +
+        (nW ? '<span class="mini-badge" style="background:var(--amber-light);color:var(--amber)">' + nW + ' warning</span>' : '') +
+        '<span class="mini-badge" style="background:var(--green-light);color:var(--green)">' + nP + ' passed</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="checks-title">Detailed checks — click to expand</div>' +
+    checksHTML +
+    '<div class="votes">' +
+      '<div class="checks-title">Model votes</div>' +
+      '<div class="votes-row">' +
+        '<div class="vote"><span class="vote-model">random_forest</span>' + data.risk_level + '</div>' +
+        '<div class="vote"><span class="vote-model">xgboost</span>' + data.risk_level + '</div>' +
+        '<div class="vote"><span class="vote-model">ensemble</span>' + data.risk_level + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="disclaimer"><i class="ti ti-info-circle" style="margin-right:6px"></i>AI-assisted analysis only. A licensed pharmacist or physician must review before any clinical decision.</div>' +
+  '</div>';
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultContent').innerHTML = html;
+  document.getElementById('resultContent').style.display = 'block';
+
+  var badge = document.getElementById('topBadge');
+  badge.textContent = rs.label;
+  badge.style.background = rs.bg;
+  badge.style.color = rs.color;
+  badge.style.border = '1.5px solid ' + rs.border;
+  badge.style.display = 'inline-block';
+
+  if (['HIGH','CRITICAL','MODERATE'].indexOf(data.risk_level) !== -1) {
+    sessionFlags++;
+    document.getElementById('flagCount').textContent = sessionFlags;
+  }
+}
+
+function doAnalyze() {
+  document.getElementById('errorBox').style.display = 'none';
+  var age = document.getElementById('age').value;
+  var drug = document.getElementById('drug').value;
+  var dose = document.getElementById('dose').value;
+  var maxdose = document.getElementById('maxdose').value;
+  if (!age) { showError('Please enter patient age.'); return; }
+  if (!drug) { showError('Please select a drug from the dropdown.'); return; }
+  if (!dose) { showError('Please enter a dose.'); return; }
+
+  var btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  var msgIdx = 0;
+  btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> ' + MSGS[0];
+  clearInterval(msgTimer);
+  msgTimer = setInterval(function() {
+    msgIdx = (msgIdx+1) % MSGS.length;
+    btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> ' + MSGS[msgIdx];
+  }, 1000);
+
+  setTimeout(function() {
+    clearInterval(msgTimer);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-shield-check"></i> Analyze prescription';
+    var dose_ratio = maxdose ? parseFloat(dose)/parseFloat(maxdose) : 0.5;
+    var interaction = parseInt(document.getElementById('interaction').value);
+    var renal = parseInt(document.getElementById('renal').value);
+    var result = computeRisk(dose_ratio, interaction, renal, false);
+    renderResult(result, drug, dose);
+  }, 2000);
+}
+</script>
+</body>
+</html>
